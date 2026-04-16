@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JSON Data Generator</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; max-width: 800px; margin: auto; }
+        .object-box { border: 2px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 8px; background: #f9f9f9; position: relative; }
+        .property-row { margin-bottom: 8px; display: flex; gap: 10px; }
+        input { padding: 5px; flex: 1; }
+        button { cursor: pointer; padding: 5px 10px; }
+        .btn-add { background: #e0e0e0; }
+        .btn-remove { background: #ffcccc; border: 1px solid #cc0000; }
+        .btn-remove-obj { background: #cc0000; color: white; border: none; float: right; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .controls { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>JSON Data Generator</h1>
+    <div id="app"></div>
+
+    <div class="controls">
+        <button onclick="addObject()">+ Add New Object</button>
+        <button onclick="generateJSON()" style="background-color: #28a745; color: white; border: none; padding: 10px 20px;">Download JSON</button>
+    </div>
+
+    <script>
+        let data = [];
+
+        function addObject() {
+            data.push([
+                { key: 'Venue', value: '' },
+                { key: 'Location', value: '' },
+                { key: 'Time', value: '' },
+                { key: 'Host', value: '' }
+            ]);
+            render();
+        }
+
+        function removeObject(objIndex) {
+            data.splice(objIndex, 1);
+            render();
+        }
+
+        function addProperty(objIndex) {
+            data[objIndex].push({ key: '', value: '' });
+            render();
+        }
+
+        function removeProperty(objIndex, propIndex) {
+            data[objIndex].splice(propIndex, 1);
+            render();
+        }
+
+        function updateField(objIndex, propIndex, field, val) {
+            data[objIndex][propIndex][field] = val;
+        }
+
+        function render() {
+            const container = document.getElementById('app');
+            container.innerHTML = '';
+            
+            data.forEach((obj, oIdx) => {
+                const div = document.createElement('div');
+                div.className = 'object-box';
+                div.innerHTML = `
+                    <div class="header-row">
+                        <h3>Object ${oIdx + 1}</h3>
+                        <button class="btn-remove-obj" onclick="removeObject(${oIdx})">Remove Object</button>
+                    </div>
+                `;
+                
+                obj.forEach((prop, pIdx) => {
+                    const row = document.createElement('div');
+                    row.className = 'property-row';
+                    row.innerHTML = `
+                        <input type="text" placeholder="Key" value="${prop.key}" oninput="updateField(${oIdx}, ${pIdx}, 'key', this.value)">
+                        <input type="text" placeholder="Value" value="${prop.value}" oninput="updateField(${oIdx}, ${pIdx}, 'value', this.value)">
+                        <button class="btn-remove" onclick="removeProperty(${oIdx}, ${pIdx})">Remove</button>
+                    `;
+                    div.appendChild(row);
+                });
+
+                const addBtn = document.createElement('button');
+                addBtn.className = 'btn-add';
+                addBtn.innerText = '+ Add Property';
+                addBtn.onclick = () => addProperty(oIdx);
+                div.appendChild(addBtn);
+                
+                container.appendChild(div);
+            });
+        }
+
+        function generateJSON() {
+            const result = data.map(obj => {
+                const objData = {};
+                obj.forEach(p => { if(p.key) objData[p.key] = p.value; });
+                return objData;
+            });
+
+            const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.json';
+            a.click();
+        }
+
+        // Initialize with one object
+        addObject();
+    </script>
+</body>
+</html>
